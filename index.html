@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lendwise</title>
-<meta name="theme-color" content="#0a1628">
+<meta name="theme-color" content="#bfe3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#123341" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lendwise">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{color-scheme:light dark;--bg:#fbfbf2;--ink:#13242e;--sea:#bfe3ee;--card:#ffffff;--input:#ffffff;--line:#dfe2d6;--mute:#4f6470;--brown:#a8551b;--mag:#d6127e;--on-mag:#ffffff;--ok:#2f6b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1c24;--ink:#e8efe9;--sea:#123341;--card:#132a35;--input:#0f2430;--line:#24414f;--mute:#9fb3bc;--brown:#e39a5d;--mag:#ff5fb0;--on-mag:#0d1c24;--ok:#7fd08d}}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:#0a1628;color:#e2e8f0;font-family:'Inter',system-ui,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Overpass,system-ui,sans-serif}
 button,input,select,textarea{font:inherit}
 input,select,textarea{font-size:16px!important}
 .layout{display:flex;height:calc(100vh - 56px)}
@@ -28,15 +31,15 @@ input,select,textarea{font-size:16px!important}
 .chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:200px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:right;padding:8px;border-bottom:1px solid #1e3a5f;white-space:nowrap}
+th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-th{color:#4a6fa5;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+th{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 .bottom-nav{display:none}
-.overlay{position:fixed;inset:0;background:rgba(3,8,18,.75);display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto;z-index:50}
-.modal{background:#0a1628;border:1px solid #1e3a5f;border-radius:14px;width:100%;max-width:760px}
+.overlay{position:fixed;inset:0;background:rgba(13,28,36,.6);display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto;z-index:50}
+.modal{background:var(--bg);border:1px solid var(--line);border-radius:14px;width:100%;max-width:760px}
 @media(max-width:700px){
  .desktop-sidebar{display:none!important}
- .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#0d1f3c;border-top:1px solid #1e3a5f;padding-bottom:env(safe-area-inset-bottom);z-index:40}
+ .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--sea);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:40}
  .content{padding:14px 14px 100px}
  .fg{grid-template-columns:1fr}
  .cards{grid-template-columns:1fr}
@@ -53,12 +56,12 @@ const CONFIG = {
   // ── Branding ──
   companyName:  "Lendwise",
   companyShort: "Lendwise",
-  primaryColor: "#0a1628",
-  accentColor:  "#d4a017",
+  primaryColor: "var(--on-mag)",   // text on accent
+  accentColor:  "var(--mag)",      // buttons, highlights (theme tokens live in <style> :root)
   logoText:     "L",
 
   // ── API (Cloudflare Worker URL — set after deploying worker.js) ──
-  apiUrl: "https://script.google.com/macros/s/AKfycby_8PcvCMVxVIx1nYubMzqY9s2I-AmX4m0s1HeqaLrts3Jeo5MZ_FynaFh_zVRbgDeS/exec",
+  apiUrl: "https://lendwise.weblinallc.workers.dev/",
 
   // ── Loan options ──
   repaymentTypes: {
@@ -91,7 +94,7 @@ const mBetween = (a,b) => { let k=(b.getFullYear()-a.getFullYear())*12+b.getMont
 const fd = d => d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
 const genId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ST = { active:"On track", behind:"Behind", due:"Matured · due", paid:"Paid off", defaulted:"Defaulted" };
-const ST_COLOR = { active:"#10b981", behind:"#ef4444", due:"#f59e0b", paid:"#4a6fa5", defaulted:"#8b5cf6" };
+const ST_COLOR = { active:"var(--ok)", behind:"var(--mag)", due:"var(--mag)", paid:"var(--mute)", defaulted:"var(--brown)" };
 
 /* ───────── loan math ───────── */
 function calc(l, pays){
@@ -136,25 +139,25 @@ function schedule(l,c){
 
 /* ───────── styles ───────── */
 const S = {
-  header:{background:"#0d1f3c",borderBottom:"1px solid #1e3a5f",padding:"0 20px",height:56,display:"flex",alignItems:"center",justifyContent:"space-between"},
-  sidebar:{width:220,background:"#0d1f3c",borderRight:"1px solid #1e3a5f",overflowY:"auto",flexShrink:0,padding:"8px 0"},
-  card:{background:"#0d1f3c",border:"1px solid #1e3a5f",borderRadius:12,padding:16},
-  input:{width:"100%",background:"#071020",border:"1px solid #1e3a5f",borderRadius:8,padding:"10px 12px",color:"#f8f0d8",fontFamily:"inherit",outline:"none",minHeight:44},
-  label:{display:"block",fontSize:11,fontWeight:700,color:"#4a6fa5",textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:6},
+  header:{background:"var(--sea)",borderBottom:"1px solid var(--line)",padding:"0 20px",height:56,display:"flex",alignItems:"center",justifyContent:"space-between"},
+  sidebar:{width:220,background:"var(--card)",borderRight:"1px solid var(--line)",overflowY:"auto",flexShrink:0,padding:"8px 0"},
+  card:{background:"var(--card)",border:"1px solid var(--line)",borderRadius:12,padding:16},
+  input:{width:"100%",background:"var(--input)",border:"1px solid var(--line)",borderRadius:8,padding:"10px 12px",color:"var(--ink)",fontFamily:"inherit",outline:"none",minHeight:44},
+  label:{display:"block",fontSize:11,fontWeight:700,color:"var(--mute)",textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:6},
   btn:v => v==="ghost"
-    ? {background:"transparent",border:"1px solid #1e3a5f",color:"#7a9cc5",borderRadius:8,padding:"10px 16px",cursor:"pointer",fontSize:14,fontWeight:600,minHeight:44}
+    ? {background:"transparent",border:"1px solid var(--line)",color:"var(--mute)",borderRadius:8,padding:"10px 16px",cursor:"pointer",fontSize:14,fontWeight:600,minHeight:44}
     : v==="danger"
-    ? {background:"transparent",border:"1px solid #ef4444",color:"#ef4444",borderRadius:8,padding:"10px 16px",cursor:"pointer",fontSize:14,fontWeight:600,minHeight:44}
+    ? {background:"transparent",border:"1px solid var(--mag)",color:"var(--mag)",borderRadius:8,padding:"10px 16px",cursor:"pointer",fontSize:14,fontWeight:600,minHeight:44}
     : {background:CONFIG.accentColor,color:CONFIG.primaryColor,border:"none",borderRadius:8,padding:"10px 16px",cursor:"pointer",fontSize:14,fontWeight:700,minHeight:44},
-  sideLabel:{fontSize:10,fontWeight:700,color:"#2a4a7f",textTransform:"uppercase",letterSpacing:"0.12em",padding:"8px 16px 4px"},
-  sideItem:a => ({padding:"10px 16px",cursor:"pointer",fontSize:14,fontWeight:a?700:400,color:a?CONFIG.accentColor:"#7a9cc5",background:a?"#142238":"transparent",borderLeft:a?"2px solid "+CONFIG.accentColor:"2px solid transparent"}),
-  h1:{fontWeight:900,letterSpacing:"-0.5px",color:"#f8f0d8",margin:0},
-  mute:{color:"#4a6fa5",fontSize:12},
+  sideLabel:{fontSize:10,fontWeight:700,color:"var(--mute)",textTransform:"uppercase",letterSpacing:"0.12em",padding:"8px 16px 4px"},
+  sideItem:a => ({padding:"10px 16px",cursor:"pointer",fontSize:14,fontWeight:a?700:400,color:a?CONFIG.accentColor:"var(--mute)",background:a?"var(--sea)":"transparent",borderLeft:a?"2px solid "+CONFIG.accentColor:"2px solid transparent"}),
+  h1:{fontWeight:800,letterSpacing:"-0.5px",color:"var(--ink)",margin:0},
+  mute:{color:"var(--mute)",fontSize:12},
 };
 const Field = (label, input, cls) => e("div",{className:cls||""}, e("label",{style:S.label},label), input);
-const Stat = (val, label, hi, key) => e("div",{key:key||label, style:{...S.card, padding:"12px 14px", ...(hi?{background:CONFIG.accentColor,borderColor:CONFIG.accentColor}:{})}},
-  e("div",{style:{fontSize:22,fontWeight:900,color:hi?CONFIG.primaryColor:"#f8f0d8"}},val),
-  e("div",{style:{fontSize:12,color:hi?CONFIG.primaryColor:"#7a9cc5",marginTop:2}},label));
+const Stat = (val, label, hi, key) => e("div",{key:key||label, style:{...S.card, padding:"12px 14px", ...(hi?{background:"var(--ink)",borderColor:"var(--ink)"}:{})}},
+  e("div",{style:{fontSize:22,fontWeight:800,color:hi?"var(--bg)":"var(--ink)"}},val),
+  e("div",{style:{fontSize:12,color:hi?"var(--bg)":"var(--mute)",marginTop:2}},label));
 const Chip = st => e("span",{style:{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:99,whiteSpace:"nowrap",color:ST_COLOR[st],border:"1px solid "+ST_COLOR[st]}},ST[st]);
 
 /* ───────── API ───────── */
@@ -178,11 +181,11 @@ function Login({onAuth}){
   };
   return e("div",{style:{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:20}},
     e("form",{onSubmit:go,style:{...S.card,width:"100%",maxWidth:360,padding:28,textAlign:"center"}},
-      e("div",{style:{width:56,height:56,borderRadius:14,background:CONFIG.accentColor,color:CONFIG.primaryColor,fontWeight:900,fontSize:28,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 14px"}},CONFIG.logoText),
+      e("div",{style:{width:56,height:56,borderRadius:14,background:CONFIG.accentColor,color:CONFIG.primaryColor,fontWeight:800,fontSize:28,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 14px"}},CONFIG.logoText),
       e("h1",{style:{...S.h1,fontSize:26}},CONFIG.companyName),
-      e("p",{style:{color:"#7a9cc5",fontSize:14,margin:"6px 0 20px"}},"Enter your PIN to open your loan book"),
+      e("p",{style:{color:"var(--mute)",fontSize:14,margin:"6px 0 20px"}},"Enter your PIN to open your loan book"),
       e("input",{type:"password",inputMode:"numeric",autoComplete:"current-password",placeholder:"PIN",value:pin,onChange:x=>setPin(x.target.value),style:{...S.input,textAlign:"center",letterSpacing:"0.3em"}}),
-      err && e("div",{style:{color:"#ef4444",fontSize:13,marginTop:10}},err),
+      err && e("div",{style:{color:"var(--mag)",fontSize:13,marginTop:10}},err),
       e("button",{type:"submit",disabled:busy,style:{...S.btn(),width:"100%",marginTop:14}},busy?"Opening…":"Open"),
       e("img",{src:"./buildflow-logo.png",alt:"BuildFlow by Weblina LLC",style:{height:26,opacity:.7,marginTop:22}})
     ));
@@ -206,7 +209,7 @@ function LoanForm({loan,onSave,onClose}){
   const submit = ev => { ev.preventDefault(); if(!L.name||!L.amount) return; onSave(L); };
   const inp = (k,props) => e("input",Object.assign({value:f[k],onChange:set(k),style:S.input},props||{}));
   const sel = (k,opts) => e("select",{value:f[k],onChange:set(k),style:S.input},Object.entries(opts).map(([v,t])=>e("option",{key:v,value:v},t)));
-  const sec = t => e("div",{className:"w",style:{color:CONFIG.accentColor,fontWeight:700,fontSize:13,marginTop:6}},t);
+  const sec = t => e("div",{className:"w",style:{color:"var(--brown)",fontWeight:700,fontSize:13,marginTop:6}},t);
   const pv = [
     [L.type==="lump"?"Due at maturity":"Monthly payment", L.type==="lump"?M2(c.totRepay):M2(c.pay)],
     ["Interest / month",M2(c.P*c.m)],["Interest / year",M2(c.P*c.r)],["Total interest",M2(c.totInt)],
@@ -230,14 +233,14 @@ function LoanForm({loan,onSave,onClose}){
         Field("Term (months)", inp("term",{type:"number",min:1,step:1,inputMode:"numeric",required:true})),
         Field("Repayment", sel("type",CONFIG.repaymentTypes)),
         Field("Status", sel("status",CONFIG.loanStatuses)),
-        e("div",{className:"w calc",style:{background:"#071020",border:"1px solid #1e3a5f",borderRadius:10,padding:12}},
-          pv.map(([a,b])=>e("div",{key:a},e("div",{style:S.mute},a),e("div",{style:{fontWeight:800,color:"#f8f0d8",fontSize:16}},b)))),
+        e("div",{className:"w calc",style:{background:"var(--input)",border:"1px solid var(--line)",borderRadius:10,padding:12}},
+          pv.map(([a,b])=>e("div",{key:a},e("div",{style:S.mute},a),e("div",{style:{fontWeight:800,color:"var(--ink)",fontSize:16}},b)))),
         sec("Details"),
         Field("Reason for loan", inp("reason",{placeholder:"e.g. Kitchen renovation, inventory, bridge loan"}),"w"),
         Field("Collateral / security", inp("collateral",{placeholder:"e.g. 2nd lien on 123 Main St, vehicle title, none"}),"w"),
         Field("Notes", e("textarea",{value:f.notes,onChange:set("notes"),rows:3,style:S.input,placeholder:"Agreement details, late fee terms, reminders"}),"w")
       ),
-      e("div",{style:{padding:"14px 20px",borderTop:"1px solid #1e3a5f",display:"flex",justifyContent:"flex-end"}}, e("button",{type:"submit",style:S.btn()},"Save loan"))
+      e("div",{style:{padding:"14px 20px",borderTop:"1px solid var(--line)",display:"flex",justifyContent:"flex-end"}}, e("button",{type:"submit",style:S.btn()},"Save loan"))
     ));
 }
 
@@ -250,17 +253,17 @@ function LoanDetail({loan,pays,onClose,onEdit,onDelete,onAddPay,onDelPay,onMarkP
   const [armed,setArmed]=useState(false);
   const sorted=[...pays].sort((a,b)=>a.date<b.date?1:-1);
   const addPay = ev => { ev.preventDefault(); const a=+pAmt; if(!a) return; onAddPay({id:genId(),loanId:loan.id,date:pDate||ds(today()),amount:a,note:pNote.trim()}); setPNote(""); };
-  const box = (label,val,hi) => e("div",{key:label,style:{background:hi?CONFIG.accentColor:"#071020",border:"1px solid #1e3a5f",borderRadius:10,padding:"10px 12px"}},
-    e("div",{style:{fontSize:11,color:hi?CONFIG.primaryColor:"#4a6fa5",fontWeight:700}},label),
-    e("div",{style:{fontSize:17,fontWeight:800,color:hi?CONFIG.primaryColor:"#f8f0d8"}},val));
-  const info = (label,val) => e("div",{key:label},e("div",{style:S.label},label),e("div",{style:{color:"#cbd5e1",fontSize:14,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}},val||"—"));
-  const h3 = t => e("h3",{style:{color:"#f8f0d8",fontSize:16,margin:"22px 0 10px"}},t);
+  const box = (label,val,hi) => e("div",{key:label,style:{background:hi?"var(--ink)":"var(--input)",border:"1px solid var(--line)",borderRadius:10,padding:"10px 12px"}},
+    e("div",{style:{fontSize:11,color:hi?"var(--bg)":"var(--mute)",fontWeight:700}},label),
+    e("div",{style:{fontSize:17,fontWeight:800,color:hi?"var(--bg)":"var(--ink)"}},val));
+  const info = (label,val) => e("div",{key:label},e("div",{style:S.label},label),e("div",{style:{color:"var(--ink)",fontSize:14,whiteSpace:"pre-wrap",overflowWrap:"anywhere"}},val||"—"));
+  const h3 = t => e("h3",{style:{color:"var(--ink)",fontSize:16,margin:"22px 0 10px"}},t);
   return e("div",{className:"overlay",onClick:x=>{if(x.target===x.currentTarget)onClose()}},
     e("div",{className:"modal"},
       e("div",{style:{...S.header,borderRadius:"14px 14px 0 0"}}, e("div",{style:{display:"flex",gap:10,alignItems:"center"}},e("h2",{style:{...S.h1,fontSize:20}},loan.name),Chip(c.st)), e("button",{onClick:onClose,style:S.btn("ghost")},"Close")),
       e("div",{style:{padding:20}}, [
-        c.st==="behind" && e("div",{key:"a1",style:{background:"#ef4444",color:"#fff",borderRadius:10,padding:"10px 14px",marginBottom:14,fontWeight:700,fontSize:14}},"Behind schedule by "+M2(c.behind)+" — expected "+M2(c.behind+c.paid)+" by now, received "+M2(c.paid)+"."),
-        c.st==="due" && e("div",{key:"a2",style:{background:"#f59e0b",color:CONFIG.primaryColor,borderRadius:10,padding:"10px 14px",marginBottom:14,fontWeight:700,fontSize:14}},"Matured on "+fd(c.mat)+". Payoff today: "+M2(c.payoff)+"."),
+        c.st==="behind" && e("div",{key:"a1",style:{background:"var(--mag)",color:"var(--on-mag)",borderRadius:10,padding:"10px 14px",marginBottom:14,fontWeight:700,fontSize:14}},"Behind schedule by "+M2(c.behind)+" — expected "+M2(c.behind+c.paid)+" by now, received "+M2(c.paid)+"."),
+        c.st==="due" && e("div",{key:"a2",style:{background:"var(--mag)",color:CONFIG.primaryColor,borderRadius:10,padding:"10px 14px",marginBottom:14,fontWeight:700,fontSize:14}},"Matured on "+fd(c.mat)+". Payoff today: "+M2(c.payoff)+"."),
         e("div",{key:"calc",className:"calc"},[
           box("Payoff today",M2(c.payoff),true), box("Principal outstanding",M2(c.p)), box("Accrued unpaid interest",M2(c.acc)),
           box(loan.type==="lump"?"Due at maturity":"Monthly payment",loan.type==="lump"?M2(c.totRepay):M2(c.pay)),
@@ -285,15 +288,15 @@ function LoanDetail({loan,pays,onClose,onEdit,onDelete,onAddPay,onDelPay,onMarkP
           e("tbody",null, sorted.length ? sorted.map(p=>{ const sp=c.split[p.id]; return e("tr",{key:p.id},
               e("td",null,fd(pd(p.date))), e("td",null,e("b",null,M2(+p.amount))), e("td",null,sp?M2(sp.interest):"—"), e("td",null,sp?M2(sp.principal):"—"),
               e("td",{style:{textAlign:"left",whiteSpace:"normal"}},p.note||""),
-              e("td",null,e("button",{onClick:()=>onDelPay(p.id),style:{background:"none",border:0,color:"#ef4444",cursor:"pointer",fontSize:13}},"Remove"))); })
-            : e("tr",null,e("td",{colSpan:6,style:{textAlign:"center",color:"#4a6fa5"}},"No payments yet"))))),
+              e("td",null,e("button",{onClick:()=>onDelPay(p.id),style:{background:"none",border:0,color:"var(--mag)",cursor:"pointer",fontSize:13}},"Remove"))); })
+            : e("tr",null,e("td",{colSpan:6,style:{textAlign:"center",color:"var(--mute)"}},"No payments yet"))))),
         e("div",{key:"sh"},h3("Payment schedule")),
-        e("div",{key:"st",style:{maxHeight:320,overflow:"auto",border:"1px solid #1e3a5f",borderRadius:10}}, e("table",null,
-          e("thead",null,e("tr",null,["#","Due","Payment","Interest","Principal","Balance"].map(h=>e("th",{key:h,style:{position:"sticky",top:0,background:"#0a1628"}},h)))),
-          e("tbody",null, rows.map((r,i)=>e("tr",{key:i,style:i<c.k?{color:"#4a6fa5"}:null},
+        e("div",{key:"st",style:{maxHeight:320,overflow:"auto",border:"1px solid var(--line)",borderRadius:10}}, e("table",null,
+          e("thead",null,e("tr",null,["#","Due","Payment","Interest","Principal","Balance"].map(h=>e("th",{key:h,style:{position:"sticky",top:0,background:"var(--bg)"}},h)))),
+          e("tbody",null, rows.map((r,i)=>e("tr",{key:i,style:i<c.k?{color:"var(--mute)"}:null},
             e("td",null,loan.type==="lump"?"—":i+1), e("td",null,fd(r[0])), e("td",null,e("b",null,M2(r[1]))), e("td",null,M2(r[2])), e("td",null,M2(r[3])), e("td",null,M2(r[4]))))))),
       ].filter(Boolean)),
-      e("div",{style:{padding:"14px 20px",borderTop:"1px solid #1e3a5f",display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}},
+      e("div",{style:{padding:"14px 20px",borderTop:"1px solid var(--line)",display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}},
         e("button",{onClick:()=>{ if(armed) onDelete(); else setArmed(true); },style:S.btn("danger")},armed?"Tap again to delete":"Delete loan"),
         e("div",{style:{display:"flex",gap:8,flexWrap:"wrap"}},[
           loan.status==="active" && e("button",{key:"mp",onClick:onMarkPaid,style:S.btn("ghost")},"Mark paid off"),
@@ -337,7 +340,7 @@ function App(){
   const paysBy = useMemo(()=>{ const o={}; payments.forEach(p=>{(o[p.loanId]=o[p.loanId]||[]).push(p)}); return o; },[payments]);
   const rows = useMemo(()=>loans.map(l=>[l,calc(l,paysBy[l.id]||[])]),[loans,paysBy]);
 
-  if(booting) return e("div",{style:{padding:40,textAlign:"center",color:"#7a9cc5"}},"Loading…");
+  if(booting) return e("div",{style:{padding:40,textAlign:"center",color:"var(--mute)"}},"Loading…");
   if(!authed) return e(Login,{onAuth:load});
 
   /* summary */
@@ -360,17 +363,17 @@ function App(){
     });
     const cmp={new:(a,b)=>String(b[0].start).localeCompare(a[0].start),mat:(a,b)=>a[1].mat-b[1].mat,amt:(a,b)=>b[1].p-a[1].p,rate:(a,b)=>b[0].annualRate-a[0].annualRate,name:(a,b)=>String(a[0].name).localeCompare(b[0].name)}[sort];
     list.sort(cmp);
-    const kv=(a,b)=>e("div",{key:a},e("div",{style:S.mute},a),e("div",{style:{fontWeight:700,color:"#f8f0d8",fontSize:15}},b));
+    const kv=(a,b)=>e("div",{key:a},e("div",{style:S.mute},a),e("div",{style:{fontWeight:700,color:"var(--ink)",fontSize:15}},b));
     return e("div",null,
       e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"end",gap:12,flexWrap:"wrap",marginBottom:14}},
-        e("div",null,e("h1",{style:{...S.h1,fontSize:26}},"Loan book"),e("div",{style:{color:"#7a9cc5",fontSize:14,marginTop:4}},"Every loan, what it earns, and what's still owed.")),
+        e("div",null,e("h1",{style:{...S.h1,fontSize:26}},"Loan book"),e("div",{style:{color:"var(--mute)",fontSize:14,marginTop:4}},"Every loan, what it earns, and what's still owed.")),
         e("button",{onClick:()=>setFormLoan({}),style:S.btn()},"+ New loan")),
       e("div",{className:"stats"},[
         Stat(M(out),"Outstanding · "+act.length+" open",true), Stat(M(mo),"Monthly interest income"), Stat(M(mo*12),"Yearly interest income"),
         Stat(out?P2(wr)+"%":"—",out?"Avg rate · "+P2(wr/12)+"%/mo":"Avg rate"), Stat(M(earned),"Interest earned to date"),
         Stat(M(toCome),"Interest still to come"), Stat(M(lent),"Total lent · "+loans.length+" loans"),
-        e("div",{key:"attn",style:{...S.card,padding:"12px 14px",cursor:"pointer",borderColor:attn?"#ef4444":"#1e3a5f"},onClick:()=>setFilter("attn")},
-          e("div",{style:{fontSize:22,fontWeight:900,color:attn?"#ef4444":"#f8f0d8"}},attn),e("div",{style:{fontSize:12,color:"#7a9cc5",marginTop:2}},"Need attention"))
+        e("div",{key:"attn",style:{...S.card,padding:"12px 14px",cursor:"pointer",borderColor:attn?"var(--mag)":"var(--line)"},onClick:()=>setFilter("attn")},
+          e("div",{style:{fontSize:22,fontWeight:800,color:attn?"var(--mag)":"var(--ink)"}},attn),e("div",{style:{fontSize:12,color:"var(--mute)",marginTop:2}},"Need attention"))
       ]),
       e("div",{className:"bar"},
         e("input",{type:"search",placeholder:"Search borrower, reason, notes",value:q,onChange:x=>setQ(x.target.value),style:{...S.input,flex:"2 1 220px",width:"auto"}}),
@@ -380,23 +383,23 @@ function App(){
           [["new","Newest first"],["mat","Maturity soonest"],["amt","Largest balance"],["rate","Highest rate"],["name","Borrower A–Z"]].map(([v,t])=>e("option",{key:v,value:v},t)))),
       !loans.length ? e("div",{style:{...S.card,textAlign:"center",padding:40,borderStyle:"dashed"}},
           e("h2",{style:{...S.h1,fontSize:22}},"No loans yet"),
-          e("p",{style:{color:"#7a9cc5"}},"Add your first loan to start tracking interest, payments and balances."),
+          e("p",{style:{color:"var(--mute)"}},"Add your first loan to start tracking interest, payments and balances."),
           e("button",{onClick:()=>setFormLoan({}),style:S.btn()},"+ New loan"))
-      : !list.length ? e("div",{style:{...S.card,textAlign:"center",padding:30,color:"#7a9cc5"}},"Nothing matches that search or filter.")
+      : !list.length ? e("div",{style:{...S.card,textAlign:"center",padding:30,color:"var(--mute)"}},"Nothing matches that search or filter.")
       : e("div",{className:"cards"}, list.map(([l,c])=>e("div",{key:l.id,onClick:()=>setDetailId(l.id),style:{...S.card,cursor:"pointer",display:"flex",flexDirection:"column",gap:10}},
           e("div",{style:{display:"flex",justifyContent:"space-between",gap:10,alignItems:"start"}},
-            e("div",null,e("div",{style:{fontWeight:800,color:"#f8f0d8",fontSize:17}},l.name),e("div",{style:S.mute},CONFIG.repaymentShort[l.type]+" · "+c.n+" mo")), Chip(c.st)),
-          e("div",{style:{fontSize:26,fontWeight:900,color:"#f8f0d8"}},M(c.P),e("span",{style:{fontSize:13,fontWeight:700,color:CONFIG.accentColor,marginLeft:8}},rateTxt(+l.annualRate||0))),
+            e("div",null,e("div",{style:{fontWeight:800,color:"var(--ink)",fontSize:17}},l.name),e("div",{style:S.mute},CONFIG.repaymentShort[l.type]+" · "+c.n+" mo")), Chip(c.st)),
+          e("div",{style:{fontSize:26,fontWeight:800,color:"var(--ink)"}},M(c.P),e("span",{style:{fontSize:13,fontWeight:700,color:"var(--brown)",marginLeft:8}},rateTxt(+l.annualRate||0))),
           e("div",{className:"kv"},[
             kv("Balance owed",M(c.payoff)), kv(l.type==="lump"?"Due at end":"Monthly payment",l.type==="lump"?M(c.totRepay):M2(c.pay)),
             kv("Interest / month",M2(l.status==="active"?c.mInt:0)), kv("Interest earned",M(c.ip)),
             kv("Started",fd(c.s)), kv(l.status==="active"?(c.st==="due"?"Matured":"Next due"):"Matures",fd(l.status==="active"&&c.st!=="due"?c.next:c.mat))
           ]),
-          c.st==="behind" && e("div",{style:{background:"#ef4444",color:"#fff",borderRadius:8,padding:"6px 10px",fontWeight:700,fontSize:13}},"Behind by "+M2(c.behind)),
+          c.st==="behind" && e("div",{style:{background:"var(--mag)",color:"var(--on-mag)",borderRadius:8,padding:"6px 10px",fontWeight:700,fontSize:13}},"Behind by "+M2(c.behind)),
           e("div",null,
-            e("div",{style:{height:6,background:"#1e3a5f",borderRadius:9,overflow:"hidden"}},e("div",{style:{height:"100%",width:(c.progress*100).toFixed(1)+"%",background:CONFIG.accentColor}})),
+            e("div",{style:{height:6,background:"var(--line)",borderRadius:9,overflow:"hidden"}},e("div",{style:{height:"100%",width:(c.progress*100).toFixed(1)+"%",background:"var(--brown)"}})),
             e("div",{style:{display:"flex",justifyContent:"space-between",...S.mute,marginTop:4}},e("span",null,Math.round(c.progress*100)+"% principal repaid"),e("span",null,Math.round(c.timePct*100)+"% of term"))),
-          l.reason && e("div",{style:{fontSize:13,color:"#7a9cc5",borderTop:"1px solid #1e3a5f",paddingTop:8}},l.reason)
+          l.reason && e("div",{style:{fontSize:13,color:"var(--mute)",borderTop:"1px solid var(--line)",paddingTop:8}},l.reason)
         )))
     );
   };
@@ -422,19 +425,19 @@ function App(){
       e("h1",{style:{...S.h1,fontSize:26,marginBottom:14}},"Reports"),
       e("div",{style:{...S.card,marginBottom:14}},
         e("h2",{style:{...S.h1,fontSize:18}},"Monthly interest"),
-        e("p",{style:{color:"#7a9cc5",fontSize:13,margin:"4px 0 16px"}},"Interest collected in past months, and what open loans are set to earn next."),
+        e("p",{style:{color:"var(--mute)",fontSize:13,margin:"4px 0 16px"}},"Interest collected in past months, and what open loans are set to earn next."),
         e("div",{className:"chart"}, vals.map((x,i)=>e("div",{key:i,style:{display:"flex",flexDirection:"column",justifyContent:"flex-end",height:"100%",textAlign:"center",fontSize:11}},
-          e("div",{style:{color:"#7a9cc5",fontSize:10,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},x.v?M(x.v):""),
-          e("div",{style:{height:(x.v/max*150).toFixed(1)+"px",minHeight:2,borderRadius:"5px 5px 0 0",background:x.t==="f"?"transparent":x.t==="now"?"#f8f0d8":CONFIG.accentColor,border:x.t==="f"?"2px dashed "+CONFIG.accentColor:"none",borderBottom:"none"}}),
-          e("div",{style:{borderTop:"1px solid #1e3a5f",paddingTop:4,color:"#4a6fa5"}},x.d.toLocaleDateString("en-US",{month:"short"}))))),
-        e("div",{style:{display:"flex",gap:16,flexWrap:"wrap",fontSize:12,color:"#7a9cc5",marginTop:12}},
-          e("span",null,"■ Collected"),e("span",null,"□ Projected"),e("span",null,"Light bar = this month so far"))),
+          e("div",{style:{color:"var(--mute)",fontSize:10,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}},x.v?M(x.v):""),
+          e("div",{style:{height:(x.v/max*150).toFixed(1)+"px",minHeight:2,borderRadius:"5px 5px 0 0",background:x.t==="f"?"transparent":x.t==="now"?"var(--mag)":"var(--brown)",border:x.t==="f"?"2px dashed "+CONFIG.accentColor:"none",borderBottom:"none"}}),
+          e("div",{style:{borderTop:"1px solid var(--line)",paddingTop:4,color:"var(--mute)"}},x.d.toLocaleDateString("en-US",{month:"short"}))))),
+        e("div",{style:{display:"flex",gap:16,flexWrap:"wrap",fontSize:12,color:"var(--mute)",marginTop:12}},
+          e("span",{style:{color:"var(--brown)"}},"■ Collected"),e("span",{style:{color:"var(--mag)"}},"■ This month so far"),e("span",{style:{color:"var(--mag)"}},"□ Projected"))),
       e("div",{style:S.card},
         e("h2",{style:{...S.h1,fontSize:18,marginBottom:10}},"By year"),
         e("div",{className:"scroll"},e("table",null,
           e("thead",null,e("tr",null,["Year","Loans","Lent","Received","Interest","Principal back"].map(h=>e("th",{key:h},h)))),
-          e("tbody",null, yrs.length ? yrs.map(y=>{const r=ys[y];return e("tr",{key:y},e("td",null,e("b",null,y)),e("td",null,r.n),e("td",null,M(r.lent)),e("td",null,M(r.got)),e("td",null,e("b",{style:{color:CONFIG.accentColor}},M(r.int))),e("td",null,M(r.prin)));})
-            : e("tr",null,e("td",{colSpan:6,style:{textAlign:"center",color:"#4a6fa5"}},"No activity yet")))))));
+          e("tbody",null, yrs.length ? yrs.map(y=>{const r=ys[y];return e("tr",{key:y},e("td",null,e("b",null,y)),e("td",null,r.n),e("td",null,M(r.lent)),e("td",null,M(r.got)),e("td",null,e("b",null,M(r.int))),e("td",null,M(r.prin)));})
+            : e("tr",null,e("td",{colSpan:6,style:{textAlign:"center",color:"var(--mute)"}},"No activity yet")))))));
   };
 
   /* ── Tools view ── */
@@ -456,18 +459,18 @@ function App(){
       e("div",{className:"cards"},
         e("div",{style:S.card},
           e("h2",{style:{...S.h1,fontSize:18}},"Rate converter"),
-          e("p",{style:{color:"#7a9cc5",fontSize:13,margin:"4px 0 14px"}},"Private loans are often quoted per month. Type either one."),
+          e("p",{style:{color:"var(--mute)",fontSize:13,margin:"4px 0 14px"}},"Private loans are often quoted per month. Type either one."),
           e("div",{style:{display:"grid",gap:10}},
             Field("Monthly rate (%)", e("input",{type:"number",step:"0.01",inputMode:"decimal",value:conv.mo,onChange:x=>setConv(o=>({...o,mo:x.target.value,yr:P2((+x.target.value||0)*12)})),style:S.input})),
             Field("Yearly rate (%)", e("input",{type:"number",step:"0.01",inputMode:"decimal",value:conv.yr,onChange:x=>setConv(o=>({...o,yr:x.target.value,mo:P2((+x.target.value||0)/12)})),style:S.input})),
             Field("On a loan of ($)", e("input",{type:"number",step:"100",inputMode:"decimal",value:conv.p,onChange:x=>setConv(o=>({...o,p:x.target.value})),style:S.input}))),
           e("div",{style:{marginTop:14}},
-            e("div",{style:{fontSize:26,fontWeight:900,color:CONFIG.accentColor}},M2(p*y/12),e("span",{style:{fontSize:13,color:"#7a9cc5",fontWeight:400}}," interest / month")),
-            e("div",{style:{color:"#cbd5e1",fontSize:14,marginTop:4}},M2(p*y)+" / year · "+M2(p*y/365)+" / day"),
+            e("div",{style:{fontSize:26,fontWeight:800,color:"var(--ink)"}},M2(p*y/12),e("span",{style:{fontSize:13,color:"var(--mute)",fontWeight:400}}," interest / month")),
+            e("div",{style:{color:"var(--ink)",fontSize:14,marginTop:4}},M2(p*y)+" / year · "+M2(p*y/365)+" / day"),
             e("div",{style:{...S.mute,marginTop:4}},"Daily rate "+P2(y/365*100)+"% · compounded monthly, "+P2(eff)+"% effective yearly"))),
         e("div",{style:S.card},
           e("h2",{style:{...S.h1,fontSize:18}},"Export"),
-          e("p",{style:{color:"#7a9cc5",fontSize:13,margin:"4px 0 14px"}},"Copy all loans as CSV to paste into Excel. Your raw data also lives in your Google Sheet."),
+          e("p",{style:{color:"var(--mute)",fontSize:13,margin:"4px 0 14px"}},"Copy all loans as CSV to paste into Excel. Your raw data also lives in your Google Sheet."),
           e("button",{onClick:copyCsv,style:S.btn()},"Copy CSV")),
         e("form",{style:S.card,onSubmit:changePin},
           e("h2",{style:{...S.h1,fontSize:18}},"Change PIN"),
@@ -484,9 +487,9 @@ function App(){
   return e("div",null,
     e("div",{style:S.header},
       e("div",{style:{display:"flex",alignItems:"center",gap:10}},
-        e("div",{style:{width:32,height:32,borderRadius:8,background:CONFIG.accentColor,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,fontSize:16,color:CONFIG.primaryColor}},CONFIG.logoText),
-        e("span",{style:{fontWeight:800,fontSize:18,color:"#f8f0d8",letterSpacing:"-0.5px"}},CONFIG.companyName)),
-      e("img",{src:"./buildflow-logo.png",alt:"BuildFlow by Weblina LLC",style:{height:32,opacity:0.9}})),
+        e("div",{style:{width:32,height:32,borderRadius:8,background:CONFIG.accentColor,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:16,color:CONFIG.primaryColor}},CONFIG.logoText),
+        e("span",{style:{fontWeight:800,fontSize:18,color:"var(--ink)",letterSpacing:"-0.5px"}},CONFIG.companyName)),
+      e("img",{src:"./buildflow-logo.png",alt:"BuildFlow by Weblina LLC",style:{height:32,borderRadius:6}})),
     e("div",{className:"layout"},
       e("div",{className:"desktop-sidebar",style:S.sidebar},
         e("div",{style:S.sideLabel},"Lending"),
@@ -495,12 +498,12 @@ function App(){
         e("div",{style:S.sideItem(false),onClick:()=>setFormLoan({})},"+ New loan"),
         e("div",{style:S.sideItem(false),onClick:reload},"↻ Refresh")),
       e("div",{className:"content"}, view==="loans"?LoansView():view==="reports"?ReportsView():ToolsView())),
-    e("div",{className:"bottom-nav"}, NAV.map(([k,t])=>e("button",{key:k,onClick:()=>setView(k),style:{flex:1,background:"none",border:0,padding:"14px 0",color:view===k?CONFIG.accentColor:"#7a9cc5",fontWeight:view===k?700:500,fontSize:14,minHeight:52}},t))),
+    e("div",{className:"bottom-nav"}, NAV.map(([k,t])=>e("button",{key:k,onClick:()=>setView(k),style:{flex:1,background:"none",border:0,padding:"14px 0",color:view===k?CONFIG.accentColor:"var(--mute)",fontWeight:view===k?700:500,fontSize:14,minHeight:52}},t))),
     formLoan && e(LoanForm,{loan:formLoan.id?formLoan:null,onSave:saveLoan,onClose:()=>setFormLoan(null)}),
     detail && e(LoanDetail,{key:detail.id+"-"+(paysBy[detail.id]||[]).length,loan:detail,pays:paysBy[detail.id]||[],onClose:()=>setDetailId(null),
       onEdit:()=>{setDetailId(null);setFormLoan(detail);},onDelete:()=>deleteLoan(detail.id),onAddPay:addPay,onDelPay:delPay,
       onMarkPaid:()=>saveLoan({...detail,status:"paid"})}),
-    toast && e("div",{style:{position:"fixed",left:"50%",bottom:80,transform:"translateX(-50%)",background:"#f8f0d8",color:CONFIG.primaryColor,padding:"10px 18px",borderRadius:10,fontWeight:700,fontSize:14,zIndex:60,boxShadow:"0 6px 24px rgba(0,0,0,.4)"}},toast)
+    toast && e("div",{style:{position:"fixed",left:"50%",bottom:80,transform:"translateX(-50%)",background:"var(--ink)",color:"var(--bg)",padding:"10px 18px",borderRadius:10,fontWeight:700,fontSize:14,zIndex:60,boxShadow:"0 6px 24px rgba(0,0,0,.4)"}},toast)
   );
 }
 
